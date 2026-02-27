@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turbo Premium MAX Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{margin:0;font-family:Arial;background:#0b0b0b;color:#fff}
+.container{max-width:750px;margin:auto;padding:20px}
+h1{text-align:center;font-size:30px;margin-bottom:10px}
+.timer{text-align:center;color:#ff4d4d;font-weight:bold;margin-bottom:20px}
+.card{background:#111;border:1px solid #222;border-radius:20px;padding:20px;margin-bottom:20px;transition:.3s}
+.card:hover{border-color:#00ff88}
+.price{font-size:28px;color:#00ff88;font-weight:bold}
+.old{color:#777;text-decoration:line-through}
+.btn{background:#00ff88;color:#000;padding:12px;border:none;border-radius:12px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px}
+.qr{margin-top:10px}
+.section-title{margin-bottom:10px;font-size:20px}
+.feed{height:120px;overflow:hidden;font-size:13px;color:#00ff88}
+.fixed{position:fixed;bottom:0;left:0;width:100%;background:#00ff88;color:#000;text-align:center;padding:15px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:10px;border-radius:10px;border:none;margin-top:10px}
+.badge{background:#00ff88;color:#000;padding:4px 10px;border-radius:20px;font-size:12px;margin-left:5px}
+.analytics{font-size:12px;color:#00ff88;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Turbo Premium MAX</h1>
+<div class="timer">Offer ends in: <span id="countdown"></span></div>
+
+<!-- Plans -->
+<div class="card">
+<div class="section-title">Basic Plan <span class="badge">POPULAR</span></div>
+<div class="old">150 ₽</div>
+<div class="price">75 ₽</div>
+✔ Instant activation<br>
+✔ All core features<br>
+<button class="btn" onclick="buyPlan('75 ₽')">Buy 75 ₽</button>
+</div>
+
+<div class="card">
+<div class="section-title">Standard Plan</div>
+<div class="old">350 ₽</div>
+<div class="price">200 ₽</div>
+✔ Faster activation<br>
+✔ Priority support<br>
+✔ Bonus features<br>
+<button class="btn" onclick="buyPlan('200 ₽')">Buy 200 ₽</button>
+</div>
+
+<div class="card">
+<div class="section-title">MAX Plan</div>
+<div class="price">350 ₽</div>
+✔ Full unlimited access<br>
+✔ VIP priority<br>
+✔ Extra bonuses<br>
+<button class="btn" onclick="buyPlan('350 ₽')">Buy 350 ₽</button>
+</div>
+
+<div class="card">
+<div class="section-title">7-Day Free Trial</div>
+✔ Access all features for 7 days<br>
+<button class="btn" onclick="openTrial()">Start Free Trial</button>
+</div>
+
+<!-- Payment -->
+<div class="card" id="payment">
+<div class="section-title">Payment Methods</div>
+<b>Sberbank</b><br>
+<button class="btn" onclick="openSber()">Pay via Sber</button>
+
+<br><br><b>TON</b>
+<p id="ton">UQCe2TzE4kDy9dTgiESd_xCTX9FLrVGm29JX-RqaYKhEr0kT</p>
+<div id="tonQR" class="qr"></div>
+
+<br><b>USDT (TON)</b>
+<p id="usdt">UQCe2TzE4kDy9dTgiESd_xCTX9FLrVGm29JX-RqaYKhEr0kT</p>
+<div id="usdtQR" class="qr"></div>
+
+<br><b>BTC</b>
+<p id="btc">bc1qy6plufjfejyn6cltxlqmhq6u28yp87r9dpufr3</p>
+<div id="btcQR" class="qr"></div>
+
+<button class="btn" onclick="openTelegram()">Send Payment Screenshot</button>
+</div>
+
+<!-- Promo -->
+<div class="card">
+<div class="section-title">Promo Code</div>
+<input id="promo" placeholder="Enter promo">
+<button class="btn" onclick="activatePromo()">Activate</button>
+<p id="promoMsg"></p>
+</div>
+
+<!-- Referral -->
+<div class="card">
+<div class="section-title">Referral</div>
+<input value="https://t.me/TurboNet_RU_bot?start=music_yt_0fYpjWjwcmU" id="ref">
+<button class="btn" onclick="copyRef()">Copy Referral</button>
+<p id="refCount"></p>
+</div>
+
+<!-- Live purchases -->
+<div class="card">
+<div class="section-title">Recent Purchases</div>
+<div class="feed" id="feed"></div>
+</div>
+
+<div class="analytics card">
+<h3>Analytics (Simulation)</h3>
+<p id="clickStats">Plan clicks: 0 | Trial started: 0 | Promo used: 0 | Referral copies: 0</p>
+</div>
+
+</div>
+
+<div class="fixed" onclick="scrollPay()">Get Access Now</div>
+
+<script>
+new QRCode(document.getElementById("tonQR"),{text:document.getElementById("ton").innerText,width:90,height:90});
+new QRCode(document.getElementById("usdtQR"),{text:document.getElementById("usdt").innerText,width:90,height:90});
+new QRCode(document.getElementById("btcQR"),{text:document.getElementById("btc").innerText,width:90,height:90});
+
+let analytics={planClicks:0,trial:0,promo:0,ref:0};
+function updateAnalytics(){document.getElementById("clickStats").innerText=
+`Plan clicks: ${analytics.planClicks} | Trial started: ${analytics.trial} | Promo used: ${analytics.promo} | Referral copies: ${analytics.ref}`;}
+
+function buyPlan(plan){
+analytics.planClicks++; updateAnalytics();
+let names=["Alex","Ivan","Sergey","Timur","Aziz","Ali","Bek","Sardor","Roman","Nikita","Daniel","Andrey","Oleg","Vlad","Rustam","Kamol","Ibrohim","Artem","Dmitry"];
+let name=names[Math.floor(Math.random()*names.length)];
+let feed=document.getElementById("feed");
+feed.innerHTML="<div>"+name+" purchased "+plan+"</div>"+feed.innerHTML;
+scrollPay();
+}
+
+function openTrial(){analytics.trial++; updateAnalytics(); window.open("https://hirbilon.net/open?sub_url=https://g3.hirbilon.net:443/yessub/p5ln8k1qld9nf0sa");}
+function openTelegram(){window.open("https://t.me/TurboNet_RU_bot");}
+function openSber(){window.open("https://sberbank.ru");}
+function copyRef(){analytics.ref++; updateAnalytics(); navigator.clipboard.writeText(document.getElementById("ref").value);}
+function scrollPay(){document.getElementById("payment").scrollIntoView({behavior:"smooth"});}
+
+function activatePromo(){
+if(localStorage.getItem("promoUsed")){document.getElementById("promoMsg").innerText="Already used"; return;}
+if(document.getElementById("promo").value==="Husnijan_Axi"){analytics.promo++; localStorage.setItem("promoUsed",true); document.getElementById("promoMsg").innerText="Bonus activated"; updateAnalytics();}
+else{document.getElementById("promoMsg").innerText="Invalid";}
+}
+
+// Countdown
+let count=5400;
+setInterval(()=>{
+let h=Math.floor(count/3600), m=Math.floor((count%3600)/60), s=count%60;
+document.getElementById("countdown").innerText=(h>0?h+"h ":"")+m+"m "+s+"s"; count--;
+},1000);
+
+// Live purchases simulation
+setInterval(()=>{
+let names=["Alex","Ivan","Sergey","Timur","Aziz","Ali","Bek","Sardor","Roman","Nikita","Daniel","Andrey","Oleg","Vlad","Rustam","Kamol","Ibrohim","Artem","Dmitry"];
+let plan=["75 ₽","200 ₽","350 ₽"][Math.floor(Math.random()*3)];
+let name=names[Math.floor(Math.random()*names.length)];
+document.getElementById("feed").innerHTML="<div>"+name+" purchased "+plan+"</div>"+document.getElementById("feed").innerHTML;
+},1800);
+
+// Referral count
+let refs=localStorage.getItem("refs")||0;
+document.getElementById("refCount").innerText="Referrals: "+refs;
+</script>
+</body>
+</html>
